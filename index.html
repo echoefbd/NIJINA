@@ -45,9 +45,22 @@ figcaption{font:30px 'Great Vibes',cursive}
 .frame{width:min(86vw,360px);margin:auto;animation:float 7s ease-in-out infinite;transform-style:preserve-3d}
 .frame img{width:100%;display:block;border-radius:22px;border:6px solid #ffd1e3;box-shadow:0 30px 60px #000c,0 0 50px #ff5fa299}
 @keyframes float{0%,100%{transform:perspective(900px) rotateY(-18deg) translateY(0)}50%{transform:perspective(900px) rotateY(18deg) translateY(-14px)}}
+
+#lang{position:fixed;top:12px;right:12px;z-index:25;padding:8px 16px;font-size:14px}
+.bf{position:fixed;left:0;top:0;width:54px;height:44px;scale:1;z-index:15;pointer-events:none;perspective:200px}
+.bf svg{position:absolute;top:0;width:27px;height:44px;animation:flapL .22s ease-in-out infinite alternate}
+.bf svg:first-child{left:0;transform-origin:100% 50%}
+.bf svg:last-child{left:27px;transform-origin:0 50%;animation-name:flapR}
+@keyframes flapL{to{transform:rotateY(52deg)}}
+@keyframes flapR{from{transform:scaleX(-1)}to{transform:rotateY(-52deg) scaleX(-1)}}
+.frame img{transition:opacity 1s,filter 1s;cursor:pointer}
+.frame img.away{opacity:0;filter:blur(14px)}
+#word{min-height:130px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:18px 0;padding:22px;border-radius:20px;background:#ffffff14;border:1px solid #ffb6d466;animation:pop .7s}
+@keyframes pop{from{transform:perspective(700px) rotateX(-90deg);opacity:0}}
 </style>
 </head>
 <body>
+<button id="lang">O‘zbekcha</button>
 <canvas id="stars"></canvas>
 <div id="intro"><div id="env">💌</div><p>A surprise for you, Nijina</p><button id="start">Open ❤</button></div>
 <section class="stage">
@@ -61,7 +74,8 @@ figcaption{font:30px 'Great Vibes',cursive}
 <section><h2>You and me</h2><div id="dolls"></div></section>
 <section><h2>A letter for you</h2><button id="open">Open my letter 💌</button><div class="card" id="card" hidden><div id="letter"></div><div id="sign"></div></div></section>
 <section><h2>Our memories</h2><p>Tap a card</p><div id="mems"></div></section>
-<section class="stage"><h2>Our pictures</h2><div id="pics"></div></section>
+<section class="stage" hidden><h2>Our pictures</h2><div id="pics"></div></section>
+<section><h2 id="wt">Words from my heart</h2><div id="word"></div><button id="next">Tap for more ❤</button></section>
 <section><h2>Will you make more memories with me?</h2><button id="yes">Yes ❤</button><h2 id="answer"></h2></section>
 <section><button id="love">Send love ❤</button></section>
 
@@ -70,7 +84,7 @@ figcaption{font:30px 'Great Vibes',cursive}
 // CHANGE YOUR WORDS HERE. No other file needs editing.
 const CONFIG = {
   herName: "Nijina",
-  myName: "Your Name",
+  myName: "",
 
   letter: `My dear Nijina,
 
@@ -86,9 +100,9 @@ Will you make many more memories with me?`,
 
   // Write what really happened on the night of the 26th
   memories: [
-    { title: "The night of the 26th", text: "Write here: where we were and what we did." },
-    { title: "Your smile", text: "Write here: something she said or did that you love." },
-    { title: "Our hands", text: "Write here: how you felt when you held her hand." }
+    { title: "The night of the 26th", text: "A night I will always keep in my heart." },
+    { title: "Your smile", text: "When you smile, my whole day becomes beautiful." },
+    { title: "Our hands", text: "Holding your hand felt like home." }
   ],
 
   // Upload more pictures to your repo, then add their file names here
@@ -225,6 +239,78 @@ function draw(ms){
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id), q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const T={
+en:{btn:'O‘zbekcha',top:'For the most beautiful girl from Uzbekistan',love:'Seni sevaman ❤',surprise:'A surprise for you, Nijina',open:'Open ❤',
+ h:['My favourite moment','My heart beats for you','You and me','A letter for you','Our memories','Our pictures','Words from my heart','Will you make more memories with me?'],
+ lo:'Open my letter 💌',tap:'Tap a card',next:'Tap for more ❤',yes:'Yes ❤',ans:'You made me so happy! ❤',send:'Send love ❤',cap:'Your hand and mine',sign:'With love',
+ letter:CONFIG.letter,mem:CONFIG.memories,
+ words:['You are the most beautiful part of my day.','When I think of you, I smile without a reason.','Your eyes are brighter than the stars.','I love the way you make quiet moments special.','Your hand fits so well in mine.','With you, time goes too fast.','You are my favourite person to talk to.','I want to know all your dreams.','I want to hear your stories about Uzbekistan.','Your happiness matters to me.','You make ordinary days feel like a holiday.','I am lucky that I met you.','Your laugh is my favourite sound.','I want to learn your language, one word at a time.','You are pretty outside and beautiful inside.','I miss you even after a short goodbye.','You bring peace to my heart.','I want to walk beside you, not only today.','Every memory with you is precious to me.','My heart chose you.']},
+uz:{btn:'English',top:'O‘zbekistonlik eng go‘zal qiz uchun',love:'Seni sevaman ❤',surprise:'Nijina, sen uchun sovg‘a bor',open:'Ochish ❤',
+ h:['Eng sevimli lahzam','Yuragim sen uchun uradi','Sen va men','Senga maktub','Xotiralarimiz','Bizning rasmimiz','Yuragimdagi so‘zlar','Men bilan yana ko‘p xotiralar yaratasanmi?'],
+ lo:'Maktubimni och 💌',tap:'Kartani bos',next:'Yana ❤',yes:'Ha ❤',ans:'Meni juda baxtli qilding! ❤',send:'Muhabbat yubor ❤',cap:'Sening qo‘ling va meniki',sign:'Muhabbat bilan',
+ letter:`Aziz Nijinam,
+
+Sen juda go‘zalsan va dunyomni yorug‘ qilasan.
+Qo‘ling qo‘limda turganda, qalbim tinchlanadi.
+Sen bilan o‘tgan vaqtni yaxshi ko‘raman.
+Sen bilan kichik lahzalar ham men uchun katta xotiraga aylanadi.
+
+Sen O‘zbekistondan kelding va qalbimdan joy olding.
+Buni faqat aytishni emas, ko‘rsatishni ham xohladim.
+
+Men bilan yana ko‘p xotiralar yaratasanmi?`,
+ mem:[{title:'26-sana kechasi',text:'Bu kechani doim qalbimda saqlayman.'},{title:'Tabassuming',text:'Sen kulsang, butun kunim go‘zal bo‘ladi.'},{title:'Qo‘llarimiz',text:'Qo‘lingni ushlaganimda, o‘zimni uyimdadek his qildim.'}],
+ words:['Sen kunimning eng go‘zal qismisan.','Seni o‘ylasam, sababsiz jilmayaman.','Ko‘zlaring yulduzlardan ham yorqin.','Sen oddiy lahzalarni ham ajoyib qilasan.','Qo‘ling qo‘limga juda mos.','Sen bilan vaqt juda tez o‘tadi.','Sen bilan suhbatlashishni eng yaxshi ko‘raman.','Barcha orzularingni bilmoqchiman.','O‘zbekiston haqidagi hikoyalaringni eshitmoqchiman.','Sening baxting men uchun muhim.','Sen oddiy kunni bayramga aylantirasan.','Seni uchratganim mening omadim.','Kulging men uchun eng yoqimli ovoz.','Sening tilingni so‘zma-so‘z o‘rganmoqchiman.','Sen ham chiroylisan, ham qalbing go‘zal.','Xayrlashganimizdan so‘ng darrov sog‘inaman.','Sen qalbimga tinchlik olib kelasan.','Faqat bugun emas, doim yoningda yurmoqchiman.','Sen bilan har bir xotira men uchun qadrli.','Yuragim seni tanladi.']}
+};
+let lang='en',w=0,said=false,timer;
+function showWord(){const e=$('word');e.textContent=T[lang].words[w];e.style.animation='none';e.offsetWidth;e.style.animation=''}
+function type(){
+  clearInterval(timer);const L=T[lang];let i=0;$('sign').textContent='';
+  timer=setInterval(()=>{$('letter').textContent=L.letter.slice(0,++i);
+    if(i>=L.letter.length){clearInterval(timer);$('sign').textContent=L.sign+(CONFIG.myName?', '+CONFIG.myName:' ❤')}},30);
+}
+function apply(){
+  const L=T[lang];document.documentElement.lang=lang;$('lang').textContent=L.btn;
+  const ps=all('section p');ps[0].textContent=L.top;ps[1].textContent=L.love;
+  q('#intro p').textContent=L.surprise;$('start').textContent=L.open;
+  all('section h2').filter(e=>e.id!=='answer').forEach((e,i)=>e.textContent=L.h[i]);
+  $('open').textContent=L.lo;$('mems').previousElementSibling.textContent=L.tap;
+  all('.mem').forEach((m,i)=>{m.querySelector('b').textContent=L.mem[i].title;m.querySelector('.back span').textContent=L.mem[i].text});
+  all('figcaption').forEach(e=>e.textContent=L.cap);
+  $('next').textContent=L.next;$('yes').textContent=L.yes;$('love').textContent=L.send;
+  $('answer').textContent=said?L.ans:'';showWord();
+  if(!$('card').hidden)type();
+}
+$('lang').onclick=()=>{lang=lang==='en'?'uz':'en';apply()};
+$('next').onclick=()=>{w=(w+1)%T[lang].words.length;showWord();butterflies(innerWidth/2,innerHeight/2,6)};
+$('open').onclick=()=>{$('open').hidden=true;$('card').hidden=false;type();hearts(30)};
+$('yes').onclick=()=>{said=true;$('answer').textContent=T[lang].ans;hearts(100);butterflies(innerWidth/2,innerHeight/2,30)};
+
+const wing=c=>`<svg viewBox="0 0 27 44"><path fill="${c}" d="M27 22C20 2 2-3 1 9c-1 9 9 14 26 13C12 23 4 29 7 37c4 10 17 4 20-15z"/><circle cx="10" cy="11" r="3" fill="#fff9"/></svg>`;
+const colors=['#ff6fa8','#b48cff','#5fd0ff','#ffd166','#ff8fc7'];
+function butterflies(x,y,n){
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');b.className='bf';const c=colors[i%colors.length];b.innerHTML=wing(c)+wing(c);document.body.append(b);
+    const at=(px,py,r,s)=>({transform:`translate(${px-27}px,${py-22}px) rotate(${r}deg) scale(${s})`});
+    const rx=()=>Math.random()*innerWidth, ry=()=>Math.random()*innerHeight, rr=()=>Math.random()*80-40;
+    // fly out, dance, then come back to where they started
+    b.animate([at(x,y,0,.2),at(rx(),ry(),rr(),1.2),at(rx(),ry(),rr(),.8),at(x,y,0,.2)],{duration:3600+Math.random()*900,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>b.remove();
+  }
+}
+const hero=$('hero');
+hero.onclick=()=>{
+  if(hero.classList.contains('away'))return;
+  const r=hero.getBoundingClientRect();hero.classList.add('away');butterflies(r.left+r.width/2,r.top+r.height/2,36);
+  setTimeout(()=>{hero.classList.remove('away');hearts(30)},3400);
+};
+$('start').addEventListener('click',()=>butterflies(innerWidth/2,innerHeight/2,28));
+const hint=document.createElement('p');hint.id='hint';hint.textContent='🦋 Tap the photo · Rasmni bos 🦋';hero.closest('section').append(hint);
+apply();
+})();
 </script>
 </body>
 </html>
